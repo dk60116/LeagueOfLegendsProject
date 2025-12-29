@@ -1,0 +1,68 @@
+# =========================
+# Unreal Engine - .gitignore
+# =========================
+
+# --- OS / Editor ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# VS / Rider / IDE
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.VC.opendb
+*.opendb
+*.pdb
+*.ipch
+
+# Rider / JetBrains
+*.DotSettings.user
+_ReSharper*/
+.idea/
+
+# --- Unreal Generated ---
+# Build products and intermediates
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# For plugins inside the project (common)
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+Plugins/**/Saved/
+
+# UBT / UHT / logs
+*.log
+
+# --- Unreal Caches / Temporary ---
+# Shader/Derived Data in project (usually under Saved, DDC, etc.)
+*.tmp
+*.temp
+
+# --- Packaging / Staging ---
+StagedBuilds/
+*.exe
+*.apk
+*.aab
+*.ipa
+
+*.ucas
+
+# --- Unreal Crash / Profiling ---
+crashinfo-*
+*.dmp
+
+# --- Optional: ignore test maps / autosaves (usually under Saved already) ---
+# Content/Developers/   # uncomment if you don't want per-user developer content
+
+# --- Keep these tracked (do NOT ignore) ---
+# Config/, Content/, Source/, Plugins/<YourPlugin>/Source/, *.uproject

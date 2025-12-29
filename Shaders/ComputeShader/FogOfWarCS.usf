@@ -1,0 +1,105 @@
+#include "/Engine/Public/Platform.ush"
+
+RWTexture2D<float> OutFogTexture;
+
+Buffer<uint> CellStates;
+
+struct FFogObserverData
+{
+    uint CellX;
+    uint CellY;
+    float VisionRangeSq;
+    float Padding;
+};
+
+StructuredBuffer<FFogObserverData> Observers;
+
+uint GridWidth;
+uint GridHeight;
+uint NumObservers;
+
+bool IsBlocked(uint x, uint y)
+{
+    if (x >= GridWidth || y >= GridHeight)
+        return true;
+    uint idx = y * GridWidth + x;
+    return (CellStates[idx] == 1);
+}
+
+bool HasLineOfSight(uint sx, uint sy, uint ex, uint ey)
+{
+    int x0 = (int) sx;
+    int y0 = (int) sy;
+    int x1 = (int) ex;
+    int y1 = (int) ey;
+
+    int dx = abs(x1 - x0);
+    int dy = abs(y1 - y0);
+
+    int sxSign = (x0 < x1) ? 1 : -1;
+    int sySign = (y0 < y1) ? 1 : -1;
+
+    int err = dx - dy;
+
+    int x = x0;
+    int y = y0;
+
+    while (true)
+    {
+        if (!((x == x0) && (y == y0)))
+        {
+            if (IsBlocked((uint) x, (uint) y))
+                return false;
+        }
+
+        if (x == x1 && y == y1)
+            break;
+
+        int e2 = 2 * err;
+        if (e2 > -dy)
+        {
+            err -= dy;
+            x += sxSign;
+        }
+        if (e2 < dx)
+        {
+            err += dx;
+            y += sySign;
+        }
+    }
+
+    return true;
+}
+
+[numthreads(8, 8, 1)]
+void MainCS(uint3 DTid : SV_DispatchThreadID)
+{
+    uint x = DTid.x;
+    uint y = DTid.y;
+
+    if (x >= GridWidth || y >= GridHeight)
+        return;
+
+    float color = 0;
+
+    [loop]
+    for (uint i = 0; i < NumObservers; ++i)
+    {
+        FFogObserverData obs = Observers[i];
+
+        int dx = (int) x - (int) obs.CellX;
+        int dy = (int) y - (int) obs.CellY;
+        int distSq = dx * dx + dy * dy;
+        
+        if (distSq > obs.VisionRangeSq)
+            continue;
+
+        if (HasLineOfSight(obs.CellX, obs.CellY, x, y))
+        {
+            color = float(1);
+            break;
+        }
+    }
+
+    OutFogTexture[uint2(x, y)] = color;
+}
